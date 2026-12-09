@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBA Dossier Manager V4.0 — Hệ thống Quản lý Hồ sơ Thị thực &amp; Phiếu CV</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-light: #f0fdfa;
+      --blue: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-light: #eff6ff;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --warning: #d97706;
+      --warning-light: #fffbeb;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--text-muted); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-blue:hover { background: var(--blue-hover); }
+    .btn-blue-soft { background: var(--blue-light); color: var(--blue); border-color: #bfdbfe; }
+    .btn-blue-soft:hover { background: #dbeafe; }
+    .btn-danger-soft { background: var(--danger-light); color: var(--danger); border-color: #fecaca; }
+    .btn-danger-soft:hover { background: #fee2e2; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .container {
+      display: grid;
+      grid-template-columns: 335px 1fr;
+      gap: 20px;
+      max-width: 1600px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      height: calc(100vh - 96px);
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .search-box {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-select {
+      flex: 1;
+      min-width: 110px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .student-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .student-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--surface);
+      text-align: left;
+      width: 100%;
+    }
+    .student-card:hover { border-color: var(--primary); background: var(--surface-alt); }
+    .student-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .student-card-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; color: var(--text); }
+    .student-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11px; }
+    .badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+
+    .main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .alert-banner {
+      background: var(--warning-light);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switcher-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .pill-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-tab {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-tab:hover { background: var(--surface-alt); }
+    .pill-tab.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .student-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+    .student-header h2 { font-size: 18px; font-weight: 700; }
+    .student-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .view-tab {
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .view-tab.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .toggle-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; user-select: none; }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: #fafbfc; }
+    tr.has-file td { background: #f8fffd; }
+    tr.partial-file td { background: #fffdf5; }
+    tr.missing-req td { background: #fffafa; }
+    .stt-cell { font-weight: 700; color: var(--primary); width: 72px; white-space: nowrap; }
+    .center { text-align: center; width: 54px; }
+    input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      border: 1px solid #99f6e4;
+      color: var(--primary-hover);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+      margin: 2px 4px 2px 0;
+      max-width: 100%;
+    }
+    .file-pill:hover { background: #ccfbf1; }
+    .zone-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #0f766e;
+      color: #fff;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .sub-req-hint {
+      display: block;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+    .sub-req-missing {
+      display: inline-block;
+      font-size: 11.5px;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    .empty-pill { color: #94a3b8; font-size: 12px; font-style: italic; }
+    .missing-pill { color: var(--danger); font-size: 12px; font-weight: 600; }
+    .col-note { min-width: 260px; width: 280px; }
+    .note-cell-urgent { background: #fff1f2 !important; }
+    .note-wrap { display: flex; align-items: flex-start; gap: 6px; width: 100%; }
+    .note-textarea {
+      width: 100%;
+      min-width: 200px;
+      min-height: 38px;
+      padding: 6px 8px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      font-size: 12px;
+      font-family: inherit;
+      line-height: 1.4;
+      color: #334155;
+      resize: none;
+      overflow: hidden;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .note-textarea.urgent {
+      color: #be123c;
+      font-weight: 700;
+    }
+    .note-textarea:hover, .note-textarea:focus {
+      border-color: var(--border);
+      background: #ffffff;
+      outline: none;
+    }
+    .urgent-flag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      margin-top: 4px;
+      border-radius: 5px;
+      background: #ffe4e6;
+      color: #e11d48;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .extra-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    /* TAB 2: 2-COLUMN A4 CV SHEET */
+    .cv-toolbar {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .cv-toolbar p { font-size: 13px; color: #334155; }
+
+    .a4-sheet {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 32px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .cv-top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--blue);
+    }
+    .cv-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+    .cv-badge-main {
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+    .cv-badge-sub {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+    .cv-badge-visa {
+      background: var(--blue-light);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+    .cv-name { font-size: 23px; font-weight: 800; color: #0f172a; letter-spacing: 0.2px; }
+    .cv-subtitle { font-size: 13px; color: #475569; margin-top: 4px; }
+
+    .cv-meta-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 245px;
+      font-size: 12.5px;
+    }
+    .cv-meta-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .cv-meta-row:last-child { margin-bottom: 0; }
+    .cv-meta-label { color: #64748b; }
+    .cv-meta-val { font-weight: 700; color: #0f172a; text-align: right; }
+
+    .cv-contact-strip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 16px 0 18px 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px 16px;
+      font-size: 12.5px;
+    }
+    .cv-contact-item span.lbl { color: #64748b; }
+    .cv-contact-item span.val { font-weight: 700; color: #0f172a; }
+    .cv-contact-full { grid-column: 1 / -1; }
+
+    .cv-two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .cv-col-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .cv-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+    .cv-box-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .cv-box-title.blue { color: var(--blue); }
+    .cv-box-title.green { color: var(--primary); }
+    .cv-box-title.amber { color: #b45309; }
+
+    .cv-kv-list { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+    .cv-kv { display: flex; justify-content: space-between; gap: 8px; }
+    .cv-kv .k { color: #64748b; flex-shrink: 0; }
+    .cv-kv .v { font-weight: 600; color: #0f172a; text-align: right; }
+
+    .cv-timeline-item {
+      padding: 7px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 12.5px;
+    }
+    .cv-timeline-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .cv-timeline-role { font-weight: 700; color: #0f172a; }
+    .cv-timeline-sub { color: #475569; font-size: 12px; }
+
+    .cv-drive-link {
+      display: block;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--blue);
+      word-break: break-all;
+      text-decoration: none;
+    }
+    .cv-drive-link:hover { background: var(--blue-light); }
+
+    /* TAB 3: OVERVIEW DASHBOARD */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    }
+    .modal h3 { font-size: 17px; margin-bottom: 6px; }
+    .modal p.desc { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+
+    .form-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 14px 0 8px 0;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 14px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 11.5px; font-weight: 600; color: #475569; }
+    .form-field input, .form-field textarea, .form-field select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .form-field textarea { min-height: 76px; resize: vertical; }
+
+    .url-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: monospace;
+      margin-bottom: 10px;
+    }
+    .status-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-bottom: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .status-box.ok { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .status-box.err { background: var(--danger-light); border-color: #fecaca; color: var(--danger); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .sidebar, .mode-switcher-bar, .cv-toolbar, #checklistSection, #extraCard, #overviewSection {
+        display: none !important;
+      }
+      .container { display: block; margin: 0; padding: 0; max-width: 100%; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .a4-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        max-width: 100%;
+      }
+      @page { size: A4 portrait; margin: 12mm; }
+    }
+
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; max-height: 320px; }
+      .cv-two-cols, .cv-contact-strip, .form-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .cv-top-header { flex-direction: column; }
+      .cv-meta-box { width: 100%; min-width: 0; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 12px; flex-direction: column; align-items: stretch; gap: 8px; }
+      .brand h1 { font-size: 14px; }
+      .brand p { font-size: 11px; }
+      .topbar-actions { gap: 6px; }
+      .topbar-actions .btn { flex: 1 1 auto; justify-content: center; padding: 7px 9px; font-size: 12px; }
+      .container { margin: 10px auto; padding: 0 10px; gap: 12px; }
+      .sidebar { padding: 12px; max-height: 240px; }
+      .card { padding: 12px; border-radius: 8px; }
+      .pill-tabs { width: 100%; display: grid; grid-template-columns: 1fr; gap: 6px; }
+      .pill-tab { width: 100%; text-align: center; padding: 8px 12px; font-size: 12.5px; }
+      .student-header h2 { font-size: 15px; }
+      .a4-sheet { padding: 14px; border-radius: 8px; }
+      .cv-name { font-size: 18px; }
+      th, td { padding: 8px 7px; font-size: 12px; }
+      .stt-cell { width: 52px; padding-left: 6px; padding-right: 6px; }
+      .center { width: 38px; padding-left: 4px; padding-right: 4px; }
+      input[type="checkbox"] { width: 15px; height: 15px; }
+      .col-note { min-width: 195px; width: 210px; }
+      .note-textarea { min-width: 155px; font-size: 11.5px; padding: 5px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">IBA V4.0</span>
+      <div>
+        <h1>Quản lý Hồ sơ Thị thực &amp; Phiếu Thông Tin CV</h1>
+        <p id="syncSummary">Chưa kết nối API — Nhấn &ldquo;Cấu hình API &amp; Bảo mật&rdquo; để bắt đầu</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" id="exportBackupBtn" type="button" title="Tải xuống bản sao lưu JSON toàn bộ phiếu CV, dấu tick và ghi chú">&#128190; Sao lưu JSON</button>
+      <button class="btn" id="importBackupBtn" type="button" title="Khôi phục dữ liệu từ tệp sao lưu JSON">&#128229; Khôi phục</button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+      <button class="btn" id="openSettingsBtn" type="button">&#128274; Cấu hình API &amp; Bảo mật</button>
+      <button class="btn btn-primary" id="quickSyncBtn" type="button">&#8635; Đồng bộ 2 chiều</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <aside class="sidebar">
+      <input type="text" id="searchInput" class="search-box" placeholder="Tìm họ tên, mã hồ sơ, số hộ chiếu..." />
+      <div class="filter-row">
+        <select id="visaFilterSelect" class="filter-select" aria-label="Lọc theo diện thị thực">
+          <option value="ALL">Tất cả diện visa</option>
+          <option value="8M">Diện 8M</option>
+          <option value="18B">Diện 18b</option>
+          <option value="18A">Diện 18a</option>
+          <option value="AUSBILDUNG">Ausbildung</option>
+          <option value="LANGUAGE">Học tiếng</option>
+          <option value="BUSINESS">Công tác / Du lịch</option>
+          <option value="UNKNOWN">Chưa rõ diện (!)</option>
+        </select>
+        <select id="sortSelect" class="filter-select" aria-label="Sắp xếp danh sách">
+          <option value="NAME_ASC">Sắp xếp: Tên A–Z</option>
+          <option value="PROGRESS_DESC">Tiến độ: Cao → Thấp</option>
+          <option value="PROGRESS_ASC">Tiến độ: Thấp → Cao</option>
+        </select>
+      </div>
+      <div class="filter-group" id="sourceFilters"></div>
+      <div class="student-list" id="studentList"></div>
+    </aside>
+
+    <main class="main">
+      <div class="mode-switcher-bar">
+        <div class="pill-tabs" id="mainTabSwitch">
+          <button type="button" class="pill-tab active" data-tab="CHECKLIST">1. Danh sách giấy tờ (Checklist VFS)</button>
+          <button type="button" class="pill-tab" data-tab="CV_SHEET">2. Phiếu thông tin CV 2 cột (A4)</button>
+          <button type="button" class="pill-tab" data-tab="OVERVIEW">3. Tổng quan điều hành</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-sm" id="editProfileBtn" type="button">&#9998; Sửa thông tin phiếu CV</button>
+          <a class="btn btn-blue-soft btn-sm" id="openFolderBtn" href="#" target="_blank" rel="noopener" style="display:none;">&#128193; Mở thư mục Drive</a>
+        </div>
+      </div>
+
+      <section class="card" id="checklistSection">
+        <div id="visaWarningBanner" class="alert-banner" style="display:none;">
+          <span>&#9888; <strong>Cảnh báo nhận diện diện thị thực:</strong> Tên thư mục chưa chứa mã diện chuẩn (<code>8M</code>, <code>18b</code>, <code>18a</code>, <code>Ausbildung</code>...). Hệ thống đang tạm áp dụng bộ checklist mặc định. Vui lòng chọn đúng diện bên phải.</span>
+        </div>
+
+        <div class="student-header">
+          <div>
+            <h2 id="studentTitle">Chọn một học viên ở cột bên trái</h2>
+            <div class="student-sub" id="studentSub">Tiến độ được tính theo từng loại giấy tờ VFS và trạng thái kiểm duyệt Gốc / Sao / Dịch</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="visaTypeSelect" class="btn btn-sm" title="Chọn diện thị thực VFS">
+              <option value="8M">Diện 8M — Lao động ngắn hạn</option>
+              <option value="18B">Diện 18b — Lao động có bằng cấp</option>
+              <option value="18A">Diện 18a — Lao động có bằng nghề</option>
+              <option value="AUSBILDUNG">Diện Ausbildung — Du học nghề</option>
+              <option value="LANGUAGE">Diện Học tiếng (Sprachkurs)</option>
+              <option value="BUSINESS">Diện Công tác / Du lịch</option>
+            </select>
+            <button class="btn btn-danger-soft btn-sm" id="resetChecksBtn" type="button" style="display:none;">Đặt lại dấu tick</button>
+          </div>
+        </div>
+
+        <div class="controls-bar" style="margin-bottom:12px;">
+          <div class="view-tabs" id="viewModeTabs">
+            <button type="button" class="view-tab active" data-mode="VFS">Checklist chuẩn VFS theo diện</button>
+            <button type="button" class="view-tab" data-mode="MASTER">Danh mục tổng hợp (41 mục)</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label class="toggle-label">
+              <input type="checkbox" id="onlyMatchedToggle" />
+              <span>Chỉ hiện mục đã có file</span>
+            </label>
+            <span id="fileProgressBadge" class="badge badge-blue">File Drive: 0/0</span>
+            <span id="auditProgressBadge" class="badge badge-green">Đã duyệt đủ bản: 0/0</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="colSttHeader">STT VFS</th>
+                <th>Danh mục giấy tờ</th>
+                <th class="center">Gốc</th>
+                <th class="center">Sao</th>
+                <th class="center">Dịch</th>
+                <th>Tệp liên kết trên Google Drive</th>
+                <th class="col-note">Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody id="checklistBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="extraCard" style="display:none;">
+        <h3 style="font-size:15px; margin-bottom:4px;">Tệp bổ sung / Chưa phân loại STT trên Drive</h3>
+        <p style="font-size:12px; color:var(--text-muted);">Các tệp không nằm trong checklist VFS của diện hiện tại hoặc tệp giữ nguyên tên gốc trong thư mục học viên.</p>
+        <div class="extra-grid" id="extraFilesList"></div>
+      </section>
+
+      <section class="card" id="cvSheetSection" style="display:none;">
+        <div class="cv-toolbar">
+          <p><strong>Phiếu thông tin CV 2 cột (Khổ A4):</strong> Tổng hợp nhân thân, gia đình, học vấn, kinh nghiệm làm việc, đối tác tiếp nhận và tình trạng lưu trữ Drive sẵn sàng in hoặc lưu PDF.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm" id="editProfileBtn2" type="button">&#9998; Cập nhật dữ liệu phiếu</button>
+            <button class="btn btn-blue btn-sm" id="printCvBtn" type="button">&#128424; In / Lưu PDF khổ A4</button>
+          </div>
+        </div>
+        <div id="a4SheetContainer"></div>
+      </section>
+
+      <section class="card" id="overviewSection" style="display:none;">
+        <div class="student-header">
+          <div>
+            <h2>Tổng quan điều hành hồ sơ toàn hệ thống</h2>
+            <div class="student-sub">Theo dõi nhanh tiến độ hoàn thiện, cảnh báo diện chưa xác định và hạn hộ chiếu dưới 12 tháng</div>
+          </div>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã hồ sơ / Học viên</th>
+                <th>Nguồn</th>
+                <th>Diện visa</th>
+                <th>Tiến độ File Drive</th>
+                <th>Duyệt đủ bản (Gốc/Sao/Dịch)</th>
+                <th>Hạn hộ chiếu</th>
+                <th>Lịch hẹn / Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="overviewTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:640px;">
+      <h3>&#128274; Cấu hình kết nối API &amp; Xác thực Bảo mật (V4.0)</h3>
+      <p class="desc">Dán URL Google Apps Script Web App (/exec). Khi đồng bộ, hệ thống tự quét các thư mục gốc (HO SO ITW, HO SO VINH, ...) và lưu dữ liệu lên Google Sheets.</p>
+
+      <div class="form-field" style="margin-bottom:10px;">
+        <label>URL Google Apps Script Web App (kết thúc bằng /exec)</label>
+        <input type="text" id="apiUrlInput" class="url-input" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:0;" />
+      </div>
+
+      <div class="form-field" style="margin-bottom:12px;">
+        <label>Mã Token / Mật khẩu truy cập nội bộ (nếu đã bật trên Apps Script)</label>
+        <input type="password" id="apiTokenInput" class="url-input" placeholder="Để trống nếu không đặt token" style="margin-bottom:0;" />
+      </div>
+
+      <div class="status-box" id="connStatus">Chưa thiết lập kết nối API.</div>
+
+      <div class="modal-footer">
+        <button class="btn btn-danger-soft" id="clearLocalDataBtn" type="button">Xóa dữ liệu cache trên máy này</button>
+        <button class="btn" id="closeModalBtn" type="button">Đóng</button>
+        <button class="btn btn-primary" id="modalSyncBtn" type="button">&#8635; Lưu &amp; Đồng bộ ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Student Profile Modal -->
+  <div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="profileModalTitle">Cập nhật Phiếu Thông Tin Hồ Sơ &amp; CV</h3>
+      <p class="desc">Thông tin lưu trên trình duyệt và tự đẩy lên Google Sheets nếu đã cấu hình URL Web App.</p>
+
+      <div class="form-section-title">1. Thông tin cá nhân &amp; Liên hệ</div>
+      <div class="form-grid">
+        <div class="form-field"><label>Họ và tên</label><input type="text" id="pf_fullName" /></div>
+        <div class="form-field"><label>Ngành nghề / Vị trí tiếp nhận</label><input type="text" id="pf_jobTitle" placeholder="VD: 18b - Chuyên viên bếp (Fachkraft Küche)" /></div>
+        <div class="form-field"><label>Ngày sinh (DD.MM.YYYY)</label><input type="text" id="pf_dob" placeholder="16.08.1985" /></div>
+        <div class="form-field"><label>Nơi sinh</label><input type="text" id="pf_pob" /></div>
+        <div class="form-field"><label>Số hộ chiếu</label><input type="text" id="pf_passportNo" /></div>
+        <div class="form-field"><label>Ngày hết hạn hộ chiếu (DD.MM.YYYY)</label><input type="text" id="pf_passportExp" placeholder="26.04.2034" /></div>
+        <div class="form-field"><label>Số điện thoại</label><input type="text" id="pf_phone" /></div>
+        <div class="form-field"><label>Email</label><input type="text" id="pf_email" /></div>
+        <div class="form-field"><label>Ngoại ngữ &amp; Chứng chỉ</label><input type="text" id="pf_language" placeholder="VD: Tiếng Đức B1 (Goethe)" /></div>
+        <div class="form-field"><label>Trạng thái hồ sơ</label><input type="text" id="pf_status" placeholder="VD: Chờ nộp VFS / Đang đặt lịch" /></div>
+        <div class="form-field full"><label>Địa chỉ cư trú (CCCD / CT07)</label><input type="text" id="pf_address" /></div>
+      </div>
+
+      <div class="form-section-title">2. Trình độ học vấn &amp; Đào tạo ngoại ngữ</div>
+      <div class="form-grid">
+        <div class="form-field full"><label>Trường &amp; Chuyên ngành tốt nghiệp cao nhất</label><input type="text" id="pf_education" /></div>
+        <div class="form-field full"><label>Quá trình học phổ thông (Cấp 1, Cấp 2, Cấp 3)</label><input type="text" id="pf_schooling" /></div>
+        <div class="form-field full"><label>Trung tâm đào tạo tiếng Đức &amp; Thời gian học</label><input type="text" id="pf_langCenter" /></div>
+      </div>
+
+      <div class="form-section-title">3. Kinh nghiệm làm việc (Mỗi dòng một giai đoạn)</div>
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>Lịch sử công việc (Thời gian | Đơn vị | Chức vụ | Địa điểm)</label>
+          <textarea id="pf_experience" placeholder="10.2015 - 04.2020 | Nhà hàng ABC | Đầu bếp | Hà Nội"></textarea>
+        </div>
+      </div>
+
+      <div class="form-section-title">4. Thông tin gia đình (Ràng buộc nhân thân)</div>
+      <div class="form-grid">
+        <div class="form-field"><label>Tình trạng hôn nhân &amp; Năm ĐKKH</label><input type="text" id="pf_marital" /></div>
+        <div class="form-field"><label>Họ tên Vợ/Chồng (Ngày sinh, Nơi ở)</label><input type="text" id="pf_spouse" /></div>
+        <div class="form-field"><label>Thông tin Bố (Ngày sinh, Tình trạng)</label><input type="text" id="pf_father" /></div>
+        <div class="form-field"><label>Thông tin Mẹ (Ngày sinh, Nơi ở)</label><input type="text" id="pf_mother" /></div>
+        <div class="form-field full"><label>Thông tin các con (Tên, Ngày sinh, Nơi ở)</label><input type="text" id="pf_children" /></div>
+      </div>
+
+      <div class="form-section-title">5. Hồ sơ đối tác tại Đức &amp; Lịch trình xử lý</div>
+      <div class="form-grid">
+        <div class="form-field"><label>Chủ sử dụng lao động / Người đại diện</label><input type="text" id="pf_employer" /></div>
+        <div class="form-field"><label>Mức lương &amp; Thời hạn hợp đồng</label><input type="text" id="pf_contractTerms" /></div>
+        <div class="form-field full"><label>Địa điểm làm việc / Lưu trú tại Đức</label><input type="text" id="pf_germanAddress" /></div>
+        <div class="form-field"><label>Lịch hẹn VFS / Ngày có kết quả</label><input type="text" id="pf_appointment" /></div>
+        <div class="form-field"><label>Ngày dự kiến xuất cảnh</label><input type="text" id="pf_departure" /></div>
+        <div class="form-field full"><label>Ghi chú rà soát &amp; Lỗi cần điều chỉnh</label><textarea id="pf_auditNotes"></textarea></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn" id="closeProfileModalBtn" type="button">Hủy</button>
+        <button class="btn btn-primary" id="saveProfileBtn" type="button">Lưu &amp; Đồng bộ phiếu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        API_URL: 'IBA_V40_API_URL',
+        API_TOKEN: 'IBA_V40_API_TOKEN',
+        STUDENTS: 'IBA_V40_STUDENTS',
+        ROOTS: 'IBA_V40_ROOTS',
+        UPDATED_AT: 'IBA_V40_UPDATED_AT',
+        CHECKS: 'IBA_V40_CHECKS',
+        NOTES: 'IBA_V40_NOTES',
+        VISA_OVERRIDES: 'IBA_V40_VISA_OVERRIDES',
+        PROFILES: 'IBA_V40_PROFILES'
+      };
+
+      const STT_LABELS = {
+        '1': 'Tờ khai VIDEX / Đơn khai',
+        '2': 'Hộ chiếu',
+        '3': 'Ảnh hộ chiếu',
+        '4': 'Bằng THPT',
+        '5': 'Xác nhận cư trú CT07',
+        '6.1': 'Chứng chỉ ngoại ngữ 1',
+        '6.2': 'Chứng chỉ ngoại ngữ 2',
+        '7': 'Bằng ĐH / CĐ / Nghề',
+        '8': 'Bảng điểm',
+        '9': 'Công nhận văn bằng (ZAB / IHK)',
+        '10': 'Lebenslauf (CV)',
+        '11': 'Thư động lực',
+        '12': 'Bảo hiểm y tế',
+        '13': 'Xác nhận công việc',
+        '14': 'Hợp đồng lao động / Học nghề',
+        '15': 'Tuyên bố quan hệ lao động (EzB)',
+        '16': 'Bản mô tả công việc / Trường nghề',
+        '17': 'Vorabzustimmung (ZAV/BA)',
+        '18': 'Xác nhận khóa học tiếng',
+        '19': 'Hóa đơn khóa tiếng',
+        '20': 'Xác nhận đóng học phí',
+        '21': 'Xác nhận chỗ ở',
+        '22': 'Xác nhận học tiếng tại VN',
+        '23': 'Tài khoản phong tỏa',
+        '24': 'Đăng ký kết hôn',
+        '25.1': 'Giấy khai sinh con 1',
+        '25.2': 'Giấy khai sinh con 2',
+        '25.3': 'Giấy khai sinh con 3',
+        '25.4': 'Giấy khai sinh con 4',
+        '25.5': 'Giấy khai sinh con 5',
+        '26': 'Sổ tiết kiệm',
+        '27': 'Xác nhận số dư',
+        '28': 'Bảo hiểm xã hội',
+        '29': 'Tài sản khác',
+        '30': 'Quyết định cử công tác',
+        '31': 'Đăng ký kinh doanh',
+        '32': 'Thư mời',
+        '33': 'Vé máy bay',
+        '34': 'Booking khách sạn',
+        '35': 'Lịch trình chuyến đi',
+        '36': 'Thư giải trình / Tài liệu khác'
+      };
+
+      const MASTER_CATALOG = Object.keys(STT_LABELS).map(stt => ({ stt, name: STT_LABELS[stt] }));
+
+      const VFS_TEMPLATES = {
+        '8M': {
+          label: 'Lao động ngắn hạn (8M)',
+          items: [
+            { vfsStt: '1', name: 'Tờ khai xin thị thực quốc gia (VIDEX) & Đơn khai thông tin', requiredGroups: [['1']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '2', name: 'Ảnh hộ chiếu sinh trắc học (3,5 × 4,5 cm, nền trắng)', requiredGroups: [['3']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '3', name: 'Hộ chiếu còn hạn & Bản sao trang nhân thân', requiredGroups: [['2']], optionalStts: [], required: true, reqDocs: ['goc', 'sao'] },
+            { vfsStt: '4', name: 'Xác nhận thông tin cư trú (Mẫu CT07)', requiredGroups: [['5']], optionalStts: [], required: true, reqDocs: ['goc', 'dich'] },
+            { vfsStt: '5', name: 'Lý lịch theo trình tự thời gian liên tục (Lebenslauf)', requiredGroups: [['10']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '6', name: 'Giấy tờ ràng buộc gia đình & kinh tế tại VN (ĐKKH / GKS con / Sổ tiết kiệm)', requiredGroups: [['24', '25.1', '25.2'], ['26', '27', '28', '29']], optionalStts: ['25.3', '25.4', '25.5'], required: true, reqDocs: ['sao', 'dich'] },
+            { vfsStt: '7', name: 'Thư giải trình động cơ (Motivationsschreiben)', requiredGroups: [['11']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '8', name: 'Văn bản chấp thuận trước của BA/ZAV (Vorabzustimmung)', requiredGroups: [['17']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '9', name: 'Hợp đồng lao động & Tuyên bố quan hệ lao động (EzB)', requiredGroups: [['14'], ['15']], optionalStts: ['16'], required: true, reqDocs: ['goc'] },
+            { vfsStt: '10', name: 'Chứng nhận bảo hiểm y tế nhập cảnh / du lịch', requiredGroups: [['12']], optionalStts: [], required: true, reqDocs: ['goc'] }
+          ]
+        },
+        '18B': {
+          label: 'Lao động có bằng ĐH/CĐ (18b)',
+          items: [
+            { vfsStt: '1', name: 'Tờ khai xin thị thực quốc gia (VIDEX) & Đơn khai thông tin', requiredGroups: [['1']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '2', name: 'Ảnh hộ chiếu sinh trắc học (3,5 × 4,5 cm)', requiredGroups: [['3']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '3', name: 'Hộ chiếu còn hạn & Bản sao', requiredGroups: [['2']], optionalStts: [], required: true, reqDocs: ['goc', 'sao'] },
+            { vfsStt: '4', name: 'Xác nhận thông tin cư trú (Mẫu CT07)', requiredGroups: [['5']], optionalStts: [], required: true, reqDocs: ['goc', 'dich'] },
+            { vfsStt: '5', name: 'Lý lịch cá nhân (Lebenslauf)', requiredGroups: [['10']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '6', name: 'Bằng tốt nghiệp Đại học / Cao đẳng', requiredGroups: [['7', '4']], optionalStts: [], required: true, reqDocs: ['sao', 'dich'] },
+            { vfsStt: '7', name: 'Bảng điểm Đại học / Cao đẳng', requiredGroups: [['8']], optionalStts: [], required: true, reqDocs: ['sao', 'dich'] },
+            { vfsStt: '8', name: 'Chứng nhận công nhận văn bằng (ZAB / Anabin)', requiredGroups: [['9']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '9', name: 'Hợp đồng lao động (Arbeitsvertrag)', requiredGroups: [['14']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '10', name: 'Tuyên bố quan hệ lao động (Erklärung zum Beschäftigungsverhältnis)', requiredGroups: [['15']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '11', name: 'Bản mô tả công việc (Stellenbeschreibung)', requiredGroups: [], optionalStts: ['16'], required: false, reqDocs: ['goc'] },
+            { vfsStt: '12', name: 'Văn bản đồng ý nhập cảnh trước (Vorabzustimmung - nếu có)', requiredGroups: [], optionalStts: ['17'], required: false, reqDocs: ['goc'] },
+            { vfsStt: '13', name: 'Chứng chỉ ngoại ngữ / Xác nhận công việc hiện tại (nếu có)', requiredGroups: [], optionalStts: ['6.1', '6.2', '13'], required: false, reqDocs: ['sao', 'dich'] },
+            { vfsStt: '14', name: 'Chứng nhận bảo hiểm y tế nhập cảnh', requiredGroups: [['12']], optionalStts: [], required: true, reqDocs: ['goc'] }
+          ]
+        },
+        '18A': {
+          label: 'Lao động có bằng nghề (18a)',
+          items: [
+            { vfsStt: '1', name: 'Tờ khai xin thị thực quốc gia (VIDEX) & Đơn khai thông tin', requiredGroups: [['1']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '2', name: 'Ảnh hộ chiếu sinh trắc học (3,5 × 4,5 cm)', requiredGroups: [['3']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '3', name: 'Hộ chiếu còn hạn & Bản sao', requiredGroups: [['2']], optionalStts: [], required: true, reqDocs: ['goc', 'sao'] },
+            { vfsStt: '4', name: 'Xác nhận thông tin cư trú (Mẫu CT07)', requiredGroups: [['5']], optionalStts: [], required: true, reqDocs: ['goc', 'dich'] },
+            { vfsStt: '5', name: 'Lý lịch cá nhân (Lebenslauf)', requiredGroups: [['10']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '6', name: 'Bằng tốt nghiệp Trung cấp / Cao đẳng nghề & Bảng điểm', requiredGroups: [['7', '4'], ['8']], optionalStts: [], required: true, reqDocs: ['sao', 'dich'] },
+            { vfsStt: '7', name: 'Thông báo công nhận tương đương bằng nghề (Anerkennungsbescheid / IHK FOSA)', requiredGroups: [['9']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '8', name: 'Chứng chỉ ngoại ngữ tiếng Đức (B1/B2)', requiredGroups: [['6.1', '6.2']], optionalStts: [], required: true, reqDocs: ['sao'] },
+            { vfsStt: '9', name: 'Hợp đồng lao động (Arbeitsvertrag)', requiredGroups: [['14']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '10', name: 'Tuyên bố quan hệ lao động (EzB)', requiredGroups: [['15']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '11', name: 'Bản mô tả công việc / Xác nhận kinh nghiệm', requiredGroups: [], optionalStts: ['16', '13'], required: false, reqDocs: ['goc'] },
+            { vfsStt: '12', name: 'Văn bản đồng ý nhập cảnh trước (nếu có)', requiredGroups: [], optionalStts: ['17'], required: false, reqDocs: ['goc'] },
+            { vfsStt: '13', name: 'Chứng nhận bảo hiểm y tế nhập cảnh', requiredGroups: [['12']], optionalStts: [], required: true, reqDocs: ['goc'] }
+          ]
+        },
+        'AUSBILDUNG': {
+          label: 'Du học nghề (Ausbildung)',
+          items: [
+            { vfsStt: '1', name: 'Tờ khai xin thị thực quốc gia (VIDEX) & Đơn khai thông tin', requiredGroups: [['1']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '2', name: 'Ảnh hộ chiếu sinh trắc học (3,5 × 4,5 cm)', requiredGroups: [['3']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '3', name: 'Hộ chiếu còn hạn & Bản sao', requiredGroups: [['2']], optionalStts: [], required: true, reqDocs: ['goc', 'sao'] },
+            { vfsStt: '4', name: 'Xác nhận thông tin cư trú (Mẫu CT07)', requiredGroups: [['5']], optionalStts: [], required: true, reqDocs: ['goc', 'dich'] },
+            { vfsStt: '5', name: 'Lý lịch cá nhân (Lebenslauf)', requiredGroups: [['10']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '6', name: 'Thư động lực (Motivationsschreiben)', requiredGroups: [['11']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '7', name: 'Bằng tốt nghiệp THPT / Bằng cấp & Bảng điểm', requiredGroups: [['4', '7'], ['8']], optionalStts: [], required: true, reqDocs: ['sao', 'dich'] },
+            { vfsStt: '8', name: 'Chứng chỉ ngoại ngữ tiếng Đức (B1/B2)', requiredGroups: [['6.1', '6.2']], optionalStts: [], required: true, reqDocs: ['sao'] },
+            { vfsStt: '9', name: 'Hợp đồng đào tạo nghề thực hành (Ausbildungsvertrag)', requiredGroups: [['14']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '10', name: 'Hợp đồng đào tạo lý thuyết / Giấy nhập học trường nghề', requiredGroups: [['16']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '11', name: 'Tuyên bố quan hệ lao động (EzB) & Đồng ý trước (nếu có)', requiredGroups: [['15']], optionalStts: ['17'], required: true, reqDocs: ['goc'] },
+            { vfsStt: '12', name: 'Chứng minh tài chính / Tài khoản phong tỏa (nếu cần)', requiredGroups: [], optionalStts: ['23', '26', '27'], required: false, reqDocs: ['goc'] },
+            { vfsStt: '13', name: 'Xác nhận chỗ ở tại Đức (nếu có)', requiredGroups: [], optionalStts: ['21'], required: false, reqDocs: ['goc'] },
+            { vfsStt: '14', name: 'Chứng nhận bảo hiểm y tế nhập cảnh', requiredGroups: [['12']], optionalStts: [], required: true, reqDocs: ['goc'] }
+          ]
+        },
+        'LANGUAGE': {
+          label: 'Du học tiếng (Sprachkurs)',
+          items: [
+            { vfsStt: '1', name: 'Tờ khai xin thị thực quốc gia (VIDEX) & Đơn khai thông tin', requiredGroups: [['1']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '2', name: 'Ảnh hộ chiếu sinh trắc học (3,5 × 4,5 cm)', requiredGroups: [['3']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '3', name: 'Hộ chiếu còn hạn & Bản sao', requiredGroups: [['2']], optionalStts: [], required: true, reqDocs: ['goc', 'sao'] },
+            { vfsStt: '4', name: 'Xác nhận thông tin cư trú (Mẫu CT07)', requiredGroups: [['5']], optionalStts: [], required: true, reqDocs: ['goc', 'dich'] },
+            { vfsStt: '5', name: 'Lý lịch cá nhân (Lebenslauf) & Thư động lực', requiredGroups: [['10'], ['11']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '6', name: 'Bằng tốt nghiệp THPT / Bằng cấp cao hơn & Bảng điểm', requiredGroups: [['4', '7'], ['8']], optionalStts: [], required: true, reqDocs: ['sao', 'dich'] },
+            { vfsStt: '7', name: 'Chứng chỉ ngoại ngữ hiện có (A1/A2/B1)', requiredGroups: [['6.1', '6.2']], optionalStts: [], required: true, reqDocs: ['sao'] },
+            { vfsStt: '8', name: 'Thư mời nhập học khóa tiếng (Einladung Sprachkurs)', requiredGroups: [['18']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '9', name: 'Hóa đơn & Xác nhận đã đóng học phí khóa tiếng', requiredGroups: [['19', '20']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '10', name: 'Tài khoản phong tỏa / Sổ tiết kiệm chứng minh tài chính', requiredGroups: [['23', '26', '27']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '11', name: 'Xác nhận chỗ ở tại Đức', requiredGroups: [], optionalStts: ['21'], required: false, reqDocs: ['goc'] },
+            { vfsStt: '12', name: 'Chứng nhận bảo hiểm y tế nhập cảnh', requiredGroups: [['12']], optionalStts: [], required: true, reqDocs: ['goc'] }
+          ]
+        },
+        'BUSINESS': {
+          label: 'Công tác / Du lịch (Schengen)',
+          items: [
+            { vfsStt: '1', name: 'Tờ khai xin thị thực Schengen & Đơn khai thông tin', requiredGroups: [['1']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '2', name: 'Ảnh hộ chiếu (3,5 × 4,5 cm)', requiredGroups: [['3']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '3', name: 'Hộ chiếu còn hạn & Bản sao', requiredGroups: [['2']], optionalStts: [], required: true, reqDocs: ['goc', 'sao'] },
+            { vfsStt: '4', name: 'Xác nhận thông tin cư trú (Mẫu CT07)', requiredGroups: [['5']], optionalStts: [], required: true, reqDocs: ['goc', 'dich'] },
+            { vfsStt: '5', name: 'Thư mời từ đối tác / người mời tại Đức', requiredGroups: [['32']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '6', name: 'Quyết định cử đi công tác / Xác nhận công việc', requiredGroups: [['30', '13']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '7', name: 'Đăng ký kinh doanh công ty', requiredGroups: [], optionalStts: ['31'], required: false, reqDocs: ['sao'] },
+            { vfsStt: '8', name: 'Giấy tờ ràng buộc gia đình (ĐKKH, GKS con)', requiredGroups: [], optionalStts: ['24', '25.1', '25.2'], required: false, reqDocs: ['sao', 'dich'] },
+            { vfsStt: '9', name: 'Chứng minh tài chính (Sổ tiết kiệm, Xác nhận số dư, Tài sản)', requiredGroups: [['26', '27']], optionalStts: ['28', '29'], required: true, reqDocs: ['goc'] },
+            { vfsStt: '10', name: 'Xác nhận đặt vé máy bay khứ hồi', requiredGroups: [['33']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '11', name: 'Xác nhận đặt phòng khách sạn / Chỗ ở', requiredGroups: [['34', '21']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '12', name: 'Lịch trình chuyến đi chi tiết', requiredGroups: [['35']], optionalStts: [], required: true, reqDocs: ['goc'] },
+            { vfsStt: '13', name: 'Bảo hiểm y tế du lịch Schengen', requiredGroups: [['12']], optionalStts: [], required: true, reqDocs: ['goc'] }
+          ]
+        }
+      };
+
+      const ALL_MASTER_STTS = new Set(MASTER_CATALOG.map(i => i.stt));
+
+      let state = {
+        apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || '',
+        apiToken: localStorage.getItem(STORAGE_KEYS.API_TOKEN) || '',
+        students: JSON.parse(localStorage.getItem(STORAGE_KEYS.STUDENTS) || '[]'),
+        roots: JSON.parse(localStorage.getItem(STORAGE_KEYS.ROOTS) || '[]'),
+        updatedAt: localStorage.getItem(STORAGE_KEYS.UPDATED_AT) || '',
+        checks: JSON.parse(localStorage.getItem(STORAGE_KEYS.CHECKS) || '{}'),
+        notes: JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTES) || '{}'),
+        visaOverrides: JSON.parse(localStorage.getItem(STORAGE_KEYS.VISA_OVERRIDES) || '{}'),
+        profiles: JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILES) || '{}'),
+        selectedStudentKey: '',
+        sourceFilter: 'ALL',
+        visaFilter: 'ALL',
+        sortBy: 'NAME_ASC',
+        searchQuery: '',
+        onlyMatched: false,
+        viewMode: 'VFS',
+        activeMainTab: 'CHECKLIST'
+      };
+
+      function getStudentKey(student) {
+        return student ? (student.folderId || student.code || 'unknown') : '';
+      }
+
+      function normalizeVi(str) {
+        return String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D')
+          .toUpperCase();
+      }
+
+      function formatShortDateVi(isoOrStr) {
+        if (!isoOrStr) return '';
+        const d = new Date(isoOrStr);
+        if (isNaN(d.getTime())) return String(isoOrStr);
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return `${dd}.${mm}.${yyyy}`;
+      }
+
+      function buildAutoAuditNote({ sttLabel, name, required, reqDocs, files, hasAllRequiredFiles, hasPartialFiles, missingSubLabels, gocChecked, saoChecked, dichChecked }) {
+        const docLabelMap = { goc: 'Gốc', sao: 'Sao', dich: 'Dịch' };
+        const checkedMap = { goc: gocChecked, sao: saoChecked, dich: dichChecked };
+        const missingDocs = (reqDocs || []).filter(k => !checkedMap[k]).map(k => docLabelMap[k]);
+
+        if (files && files.length > 0) {
+          const firstFile = files[0];
+          const datePart = firstFile.updatedAt || firstFile.lastUpdated || firstFile.modifiedTime;
+          const dateText = datePart ? ` (${formatShortDateVi(datePart)})` : '';
+          const extraCountText = files.length > 1 ? ` +${files.length - 1} tệp` : '';
+
+          let note = `Đã tải lên ${firstFile.name}${extraCountText}${dateText}`;
+          if (hasPartialFiles && missingSubLabels && missingSubLabels.length) {
+            note += ` • Thiếu: ${missingSubLabels.join(', ')}`;
+          } else if (missingDocs.length) {
+            note += ` • Chưa tick: ${missingDocs.join('/')}`;
+          }
+          return { text: note, urgent: hasPartialFiles || (required && missingDocs.length > 0) };
+        }
+
+        const isUrgentDoc = required || /hộ chiếu|tờ khai|videx|ct07|hợp đồng|bằng|công nhận/i.test(`${sttLabel} ${name}`);
+        if (isUrgentDoc) {
+          return {
+            text: `CẦN GẤP: Bổ sung bản scan ${name} lên Drive`,
+            urgent: true
+          };
+        }
+
+        return { text: '', urgent: false };
+      }
+
+      function autoResizeNote(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = `${Math.max(38, el.scrollHeight)}px`;
+      }
+
+      function autoResizeAllNotes() {
+        document.querySelectorAll('#checklistBody .note-textarea').forEach(autoResizeNote);
+      }
+
+      function detectVisaInfo(student) {
+        const key = getStudentKey(student);
+        if (state.visaOverrides[key]) {
+          return { visaType: state.visaOverrides[key], isUncertain: false };
+        }
+        const norm = normalizeVi(student.code || '');
+        const cleaned = norm.replace(/\bNGHE\s*AN\b/g, ' ');
+
+        if (/\b8M\b/.test(cleaned)) return { visaType: '8M', isUncertain: false };
+        if (/\b18B\b/.test(cleaned)) return { visaType: '18B', isUncertain: false };
+        if (/\b18A\b/.test(cleaned)) return { visaType: '18A', isUncertain: false };
+        if (/\b(AUSBILDUNG|DU HOC NGHE)\b/.test(cleaned)) return { visaType: 'AUSBILDUNG', isUncertain: false };
+        if (/\b(HOC TIENG|SPRACHKURS|SPRACH)\b/.test(cleaned)) return { visaType: 'LANGUAGE', isUncertain: false };
+        if (/\b(DU LICH|BUSINESS|CONG TAC|SCHENGEN)\b/.test(cleaned)) return { visaType: 'BUSINESS', isUncertain: false };
+
+        return { visaType: '18B', isUncertain: true };
+      }
+
+      function extractSttPrefix(filename) {
+        if (!filename) return null;
+        const m = String(filename).trim().match(/^(\d+(?:\.\d+)?)\s*\./);
+        return m ? m[1] : null;
+      }
+
+      function groupFilesByDriveStt(student) {
+        const byDriveStt = {};
+        const uncategorized = [];
+        const seenUrls = new Set();
+
+        const rawItems = student.driveItems || {};
+        Object.keys(rawItems).forEach(key => {
+          const list = Array.isArray(rawItems[key]) ? rawItems[key] : [];
+          list.forEach(item => {
+            if (!item || !item.url || seenUrls.has(item.url)) return;
+            seenUrls.add(item.url);
+            const prefix = extractSttPrefix(item.name);
+            if (prefix && ALL_MASTER_STTS.has(prefix)) {
+              if (!byDriveStt[prefix]) byDriveStt[prefix] = [];
+              byDriveStt[prefix].push(item);
+            } else {
+              uncategorized.push(item);
+            }
+          });
+        });
+
+        return { byDriveStt, uncategorized };
+      }
+
+      function evaluateVfsRow(studentKey, visaType, item, byDriveStt) {
+        const rowKey = `VFS_${visaType}_${item.vfsStt}`;
+        const studentChecks = state.checks[studentKey] || {};
+        const rowCheck = studentChecks[rowKey] || {};
+
+        const allStts = new Set([...item.requiredGroups.flat(), ...(item.optionalStts || [])]);
+        const matchedFiles = [];
+        allStts.forEach(st => {
+          (byDriveStt[st] || []).forEach(f => matchedFiles.push(f));
+        });
+
+        const missingSubLabels = [];
+        let satisfiedGroupCount = 0;
+
+        item.requiredGroups.forEach(group => {
+          const groupHasFile = group.some(st => (byDriveStt[st] || []).length > 0);
+          if (groupHasFile) {
+            satisfiedGroupCount++;
+          } else {
+            const label = group.map(st => STT_LABELS[st] || `STT ${st}`).join(' / ');
+            missingSubLabels.push(label);
+          }
+        });
+
+        const totalGroups = item.requiredGroups.length;
+        const hasAllRequiredFiles = totalGroups > 0
+          ? satisfiedGroupCount === totalGroups
+          : matchedFiles.length > 0;
+        const hasPartialFiles = !hasAllRequiredFiles && matchedFiles.length > 0;
+
+        const hasGocFile = matchedFiles.some(f => (f.zone || '').toUpperCase() === 'GOC');
+        const gocChecked = rowCheck.goc !== undefined ? !!rowCheck.goc : hasGocFile;
+        const saoChecked = !!rowCheck.sao;
+        const dichChecked = !!rowCheck.dich;
+
+        const checkMap = { goc: gocChecked, sao: saoChecked, dich: dichChecked };
+        const reqDocs = item.reqDocs || ['goc'];
+        const isAuditComplete = hasAllRequiredFiles && reqDocs.every(col => checkMap[col]);
+
+        return {
+          rowKey,
+          matchedFiles,
+          usedStts: Array.from(allStts),
+          hasAllRequiredFiles,
+          hasPartialFiles,
+          missingSubLabels,
+          gocChecked,
+          saoChecked,
+          dichChecked,
+          isAuditComplete
+        };
+      }
+
+      function computeVfsStats(student) {
+        const { visaType, isUncertain } = detectVisaInfo(student);
+        const tpl = VFS_TEMPLATES[visaType] || VFS_TEMPLATES['18B'];
+        const { byDriveStt } = groupFilesByDriveStt(student);
+        const studentKey = getStudentKey(student);
+
+        const requiredRows = tpl.items.filter(i => i.required);
+        let filesCompleteCount = 0;
+        let auditCompleteCount = 0;
+
+        requiredRows.forEach(row => {
+          const ev = evaluateVfsRow(studentKey, visaType, row, byDriveStt);
+          if (ev.hasAllRequiredFiles) filesCompleteCount++;
+          if (ev.isAuditComplete) auditCompleteCount++;
+        });
+
+        const totalRequired = requiredRows.length;
+        return {
+          visaType,
+          isUncertain,
+          label: tpl.label,
+          filesCompleteCount,
+          auditCompleteCount,
+          totalRequired,
+          filePct: totalRequired ? Math.round((filesCompleteCount / totalRequired) * 100) : 0,
+          auditPct: totalRequired ? Math.round((auditCompleteCount / totalRequired) * 100) : 0
+        };
+      }
+
+      function getStudentProfile(student) {
+        const key = getStudentKey(student);
+        const saved = state.profiles[key] || {};
+        const vfsStats = computeVfsStats(student);
+        const rawName = (student.code || '').split('-')[0].trim();
+
+        return {
+          fullName: saved.fullName || rawName || student.code || 'Ứng viên',
+          jobTitle: saved.jobTitle || `${vfsStats.visaType} — ${vfsStats.label}`,
+          dob: saved.dob || 'Chưa cập nhật',
+          pob: saved.pob || 'Việt Nam',
+          passportNo: saved.passportNo || 'Chưa cập nhật',
+          passportExp: saved.passportExp || 'Chưa cập nhật',
+          phone: saved.phone || 'Chưa cập nhật',
+          email: saved.email || 'Chưa cập nhật',
+          language: saved.language || 'Chưa cập nhật',
+          status: saved.status || 'Đang hoàn thiện hồ sơ',
+          address: saved.address || 'Chưa cập nhật',
+          education: saved.education || 'Chưa cập nhật',
+          schooling: saved.schooling || 'Chưa cập nhật',
+          langCenter: saved.langCenter || 'Chưa cập nhật',
+          experience: saved.experience || 'Chưa cập nhật quá trình làm việc',
+          marital: saved.marital || 'Chưa cập nhật',
+          spouse: saved.spouse || 'Chưa cập nhật',
+          father: saved.father || 'Chưa cập nhật',
+          mother: saved.mother || 'Chưa cập nhật',
+          children: saved.children || 'Chưa cập nhật',
+          employer: saved.employer || 'Chưa cập nhật đối tác tiếp nhận',
+          contractTerms: saved.contractTerms || 'Chưa cập nhật',
+          germanAddress: saved.germanAddress || 'Chưa cập nhật',
+          appointment: saved.appointment || 'Chưa có lịch hẹn',
+          departure: saved.departure || 'Chưa có',
+          auditNotes: saved.auditNotes || 'Không có ghi chú lỗi.'
+        };
+      }
+
+      function parseDdMmYyyy(str) {
+        const m = String(str || '').trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+        if (!m) return null;
+        const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      function getPassportWarning(expStr) {
+        const dt = parseDdMmYyyy(expStr);
+        if (!dt) return null;
+        const now = new Date();
+        const monthsLeft = (dt.getFullYear() - now.getFullYear()) * 12 + (dt.getMonth() - now.getMonth());
+        if (monthsLeft < 0) return { level: 'red', text: `Đã hết hạn (${expStr})` };
+        if (monthsLeft < 12) return { level: 'amber', text: `Còn ${monthsLeft} tháng (${expStr})` };
+        return { level: 'green', text: expStr };
+      }
+
+      function saveLocal() {
+        localStorage.setItem(STORAGE_KEYS.API_URL, state.apiUrl);
+        localStorage.setItem(STORAGE_KEYS.API_TOKEN, state.apiToken);
+        localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(state.students));
+        localStorage.setItem(STORAGE_KEYS.ROOTS, JSON.stringify(state.roots));
+        localStorage.setItem(STORAGE_KEYS.UPDATED_AT, state.updatedAt);
+        localStorage.setItem(STORAGE_KEYS.CHECKS, JSON.stringify(state.checks));
+        localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(state.notes));
+        localStorage.setItem(STORAGE_KEYS.VISA_OVERRIDES, JSON.stringify(state.visaOverrides));
+        localStorage.setItem(STORAGE_KEYS.PROFILES, JSON.stringify(state.profiles));
+      }
+
+      async function pushStudentStateToBackend(student) {
+        if (!state.apiUrl || !student) return;
+        const key = getStudentKey(student);
+        try {
+          await fetch(state.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'SAVE_STATE',
+              token: state.apiToken || '',
+              studentKey: key,
+              code: student.code || '',
+              sourceRoot: student.sourceRoot || '',
+              sourceRootUrl: student.sourceRootUrl || '',
+              folderId: student.folderId || key,
+              folderUrl: student.folderUrl || '',
+              profile: state.profiles[key] || {},
+              checks: state.checks[key] || {},
+              notes: state.notes[key] || {},
+              visaOverride: state.visaOverrides[key] || ''
+            })
+          });
+        } catch (err) {
+          console.warn('Không thể đẩy cập nhật lên Sheets:', err);
+        }
+      }
+
+      function getFilteredStudents() {
+        const list = state.students.filter(s => {
+          if (state.sourceFilter !== 'ALL' && s.sourceRoot !== state.sourceFilter) return false;
+          const stats = computeVfsStats(s);
+          if (state.visaFilter === 'UNKNOWN') {
+            if (!stats.isUncertain) return false;
+          } else if (state.visaFilter !== 'ALL') {
+            if (stats.visaType !== state.visaFilter) return false;
+          }
+          if (state.searchQuery) {
+            const q = normalizeVi(state.searchQuery);
+            const p = getStudentProfile(s);
+            const haystack = normalizeVi(`${s.code || ''} ${p.fullName} ${p.passportNo} ${p.phone}`);
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (state.sortBy === 'PROGRESS_DESC') {
+            return computeVfsStats(b).filePct - computeVfsStats(a).filePct;
+          }
+          if (state.sortBy === 'PROGRESS_ASC') {
+            return computeVfsStats(a).filePct - computeVfsStats(b).filePct;
+          }
+          return String(a.code || '').localeCompare(String(b.code || ''), 'vi');
+        });
+
+        return list;
+      }
+
+      function renderSourceFilters() {
+        const container = document.getElementById('sourceFilters');
+        const fromRoots = (state.roots || []).map(r => r.name).filter(Boolean);
+        const fromStudents = state.students.map(s => s.sourceRoot).filter(Boolean);
+        const roots = Array.from(new Set([...fromRoots, ...fromStudents]));
+        const options = ['ALL', ...roots];
+        if (!options.includes(state.sourceFilter)) state.sourceFilter = 'ALL';
+
+        container.innerHTML = options.map(src => {
+          const label = src === 'ALL' ? 'Tất cả nguồn' : src;
+          const active = state.sourceFilter === src ? 'active' : '';
+          return `<button type="button" class="chip ${active}" data-source="${escapeHtml(src)}">${escapeHtml(label)}</button>`;
+        }).join('');
+
+        container.querySelectorAll('.chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.sourceFilter = btn.dataset.source;
+            renderSourceFilters();
+            renderSidebar();
+            renderDetail();
+          });
+        });
+      }
+
+      function renderSidebar() {
+        const listEl = document.getElementById('studentList');
+        const filtered = getFilteredStudents();
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div style="color:#64748b; font-size:13px; padding:12px;">Chưa có dữ liệu học viên phù hợp. Hãy bấm <strong>Cấu hình API &amp; Bảo mật</strong> hoặc <strong>Đồng bộ 2 chiều</strong>.</div>';
+          return;
+        }
+
+        if (!filtered.some(s => getStudentKey(s) === state.selectedStudentKey)) {
+          state.selectedStudentKey = getStudentKey(filtered[0]);
+        }
+
+        listEl.innerHTML = filtered.map(s => {
+          const key = getStudentKey(s);
+          const stats = computeVfsStats(s);
+          const isFull = stats.filesCompleteCount === stats.totalRequired;
+          const badgeClass = isFull ? 'badge-green' : 'badge-amber';
+          const activeClass = key === state.selectedStudentKey ? 'active' : '';
+          const visaBadge = stats.isUncertain
+            ? `<span class="badge badge-red">${escapeHtml(stats.visaType)} (?)</span>`
+            : `<span class="badge">${escapeHtml(stats.visaType)}</span>`;
+
+          return `
+            <button type="button" class="student-card ${activeClass}" data-key="${escapeHtml(key)}">
+              <div class="student-card-title">${escapeHtml(s.code || 'Hồ sơ chưa đặt tên')}</div>
+              <div class="student-meta">
+                <span class="badge badge-blue">${escapeHtml(s.sourceRoot || 'Drive')}</span>
+                <span class="badge ${badgeClass}">File: ${stats.filesCompleteCount}/${stats.totalRequired}</span>
+                ${visaBadge}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.student-card').forEach(card => {
+          card.addEventListener('click', () => {
+            state.selectedStudentKey = card.dataset.key;
+            renderSidebar();
+            renderDetail();
+          });
+        });
+      }
+
+      function getCurrentStudent() {
+        const filtered = getFilteredStudents();
+        if (!filtered.length) return null;
+        return filtered.find(s => getStudentKey(s) === state.selectedStudentKey) || filtered[0];
+      }
+
+      function renderCvSheet(student, vfsStats, byDriveStt, uncategorized) {
+        const container = document.getElementById('a4SheetContainer');
+        const p = getStudentProfile(student);
+        const mappedFilesCount = Object.values(byDriveStt).reduce((acc, arr) => acc + arr.length, 0);
+        const studentKey = getStudentKey(student);
+
+        const expLines = String(p.experience || '')
+          .split('\n')
+          .map(l => l.trim())
+          .filter(Boolean);
+
+        const expHtml = expLines.length
+          ? expLines.map(line => {
+              const parts = line.split('|').map(x => x.trim());
+              if (parts.length >= 2) {
+                return `
+                  <div class="cv-timeline-item">
+                    <div class="cv-timeline-role">${escapeHtml(parts[1])} ${parts[2] ? '— ' + escapeHtml(parts[2]) : ''}</div>
+                    <div class="cv-timeline-sub">${escapeHtml(parts[0])} ${parts[3] ? '• ' + escapeHtml(parts[3]) : ''}</div>
+                  </div>
+                `;
+              }
+              return `<div class="cv-timeline-item"><div class="cv-timeline-role">${escapeHtml(line)}</div></div>`;
+            }).join('')
+          : '<div class="empty-pill">Chưa có dữ liệu kinh nghiệm</div>';
+
+        const tpl = VFS_TEMPLATES[vfsStats.visaType] || VFS_TEMPLATES['18B'];
+        const missingItems = tpl.items
+          .filter(item => item.required)
+          .map(item => ({ item, ev: evaluateVfsRow(studentKey, vfsStats.visaType, item, byDriveStt) }))
+          .filter(x => !x.ev.hasAllRequiredFiles)
+          .map(x => `${x.item.vfsStt}. ${x.item.name}`);
+
+        container.innerHTML = `
+          <div class="a4-sheet">
+            <div class="cv-top-header">
+              <div>
+                <div class="cv-badges">
+                  <span class="cv-badge-main">PHIẾU THÔNG TIN HỒ SƠ &amp; CV 2 CỘT</span>
+                  <span class="cv-badge-sub">${escapeHtml(student.sourceRoot || 'DRIVE')}</span>
+                  <span class="cv-badge-visa">Diện: ${escapeHtml(vfsStats.visaType)}</span>
+                </div>
+                <div class="cv-name">${escapeHtml(student.code || p.fullName)}</div>
+                <div class="cv-subtitle">
+                  Nghề / Chương trình: <strong>${escapeHtml(p.jobTitle)}</strong> &bull;
+                  Đủ file VFS: <strong>${vfsStats.filesCompleteCount}/${vfsStats.totalRequired} mục (${vfsStats.filePct}%)</strong>
+                </div>
+              </div>
+              <div class="cv-meta-box">
+                <div class="cv-meta-row"><span class="cv-meta-label">Ngày sinh:</span><span class="cv-meta-val">${escapeHtml(p.dob)}</span></div>
+                <div class="cv-meta-row"><span class="cv-meta-label">Số hộ chiếu:</span><span class="cv-meta-val">${escapeHtml(p.passportNo)}</span></div>
+                <div class="cv-meta-row"><span class="cv-meta-label">Hạn hộ chiếu:</span><span class="cv-meta-val">${escapeHtml(p.passportExp)}</span></div>
+                <div class="cv-meta-row"><span class="cv-meta-label">Trạng thái:</span><span class="cv-meta-val">${escapeHtml(p.status)}</span></div>
+              </div>
+            </div>
+
+            <div class="cv-contact-strip">
+              <div class="cv-contact-item"><span class="lbl">Điện thoại: </span><span class="val">${escapeHtml(p.phone)}</span></div>
+              <div class="cv-contact-item"><span class="lbl">Email: </span><span class="val">${escapeHtml(p.email)}</span></div>
+              <div class="cv-contact-item"><span class="lbl">Ngoại ngữ: </span><span class="val">${escapeHtml(p.language)}</span></div>
+              <div class="cv-contact-item cv-contact-full"><span class="lbl">Địa chỉ / Cư trú: </span><span class="val">${escapeHtml(p.address)}</span></div>
+            </div>
+
+            <div class="cv-two-cols">
+              <div class="cv-col-stack">
+                <div class="cv-box">
+                  <div class="cv-box-title blue">I. TRÌNH ĐỘ HỌC VẤN &amp; NGOẠI NGỮ</div>
+                  <div class="cv-kv-list">
+                    <div><strong>Văn bằng cao nhất:</strong> ${escapeHtml(p.education)}</div>
+                    <div style="color:#475569;"><strong>Phổ thông:</strong> ${escapeHtml(p.schooling)}</div>
+                    <div style="color:#475569;"><strong>Đào tạo tiếng:</strong> ${escapeHtml(p.langCenter)}</div>
+                  </div>
+                </div>
+
+                <div class="cv-box">
+                  <div class="cv-box-title blue">II. KINH NGHIỆM LÀM VIỆC</div>
+                  ${expHtml}
+                </div>
+
+                <div class="cv-box">
+                  <div class="cv-box-title blue">III. THÔNG TIN GIA ĐÌNH &amp; RÀNG BUỘC</div>
+                  <div class="cv-kv-list">
+                    <div class="cv-kv"><span class="k">Hôn nhân:</span><span class="v">${escapeHtml(p.marital)}</span></div>
+                    <div class="cv-kv"><span class="k">Vợ / Chồng:</span><span class="v">${escapeHtml(p.spouse)}</span></div>
+                    <div class="cv-kv"><span class="k">Bố:</span><span class="v">${escapeHtml(p.father)}</span></div>
+                    <div class="cv-kv"><span class="k">Mẹ:</span><span class="v">${escapeHtml(p.mother)}</span></div>
+                    <div style="margin-top:4px;"><strong>Con cái:</strong> ${escapeHtml(p.children)}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cv-col-stack">
+                <div class="cv-box">
+                  <div class="cv-box-title green">IV. TÌNH TRẠNG LƯU TRỮ GOOGLE DRIVE</div>
+                  <div style="font-size:12.5px; margin-bottom:6px;">
+                    Đã khớp đầy đủ <strong>${vfsStats.filesCompleteCount}/${vfsStats.totalRequired} mục VFS bắt buộc</strong> (${mappedFilesCount} tệp chuẩn STT và ${uncategorized.length} tệp bổ sung).
+                  </div>
+                  ${missingItems.length
+                    ? `<div style="font-size:12px; color:#b91c1c; background:#fef2f2; padding:8px 10px; border-radius:6px;"><strong>Mục VFS còn thiếu:</strong> ${escapeHtml(missingItems.join('; '))}</div>`
+                    : `<div style="font-size:12px; color:#166534; background:#f0fdf4; padding:8px 10px; border-radius:6px;"><strong>Đạt chuẩn:</strong> Đã đủ toàn bộ hạng mục bắt buộc trên Drive.</div>`}
+                  ${student.folderUrl
+                    ? `<a class="cv-drive-link" href="${escapeHtml(student.folderUrl)}" target="_blank" rel="noopener">Link thư mục: ${escapeHtml(student.folderUrl)}</a>`
+                    : ''}
+                </div>
+
+                <div class="cv-box">
+                  <div class="cv-box-title blue">V. ĐỐI TÁC TIẾP NHẬN &amp; HỢP ĐỒNG TẠI ĐỨC</div>
+                  <div class="cv-kv-list">
+                    <div class="cv-kv"><span class="k">Đơn vị / Đại diện:</span><span class="v">${escapeHtml(p.employer)}</span></div>
+                    <div class="cv-kv"><span class="k">Lương &amp; Thời hạn:</span><span class="v">${escapeHtml(p.contractTerms)}</span></div>
+                    <div style="margin-top:4px;"><strong>Địa điểm tại Đức:</strong> ${escapeHtml(p.germanAddress)}</div>
+                  </div>
+                </div>
+
+                <div class="cv-box">
+                  <div class="cv-box-title amber">VI. TIẾN ĐỘ NỘP HỒ SƠ &amp; GHI CHÚ RÀ SOÁT</div>
+                  <div class="cv-kv-list">
+                    <div class="cv-kv"><span class="k">Lịch hẹn &amp; Kết quả:</span><span class="v">${escapeHtml(p.appointment)}</span></div>
+                    <div class="cv-kv"><span class="k">Dự kiến xuất cảnh:</span><span class="v">${escapeHtml(p.departure)}</span></div>
+                    <div style="margin-top:6px; padding:8px 10px; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; color:#92400e;">
+                      <strong>Ghi chú / Lỗi cần lưu ý:</strong> ${escapeHtml(p.auditNotes)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderOverview() {
+        const kpiGrid = document.getElementById('kpiGrid');
+        const tbody = document.getElementById('overviewTableBody');
+        const all = state.students;
+
+        let readyCount = 0;
+        let uncertainCount = 0;
+        let passportAlertCount = 0;
+
+        const rowsHtml = all.map(s => {
+          const stats = computeVfsStats(s);
+          const p = getStudentProfile(s);
+          const ppWarn = getPassportWarning(p.passportExp);
+          if (stats.filesCompleteCount === stats.totalRequired) readyCount++;
+          if (stats.isUncertain) uncertainCount++;
+          if (ppWarn && (ppWarn.level === 'red' || ppWarn.level === 'amber')) passportAlertCount++;
+
+          const ppBadge = ppWarn
+            ? `<span class="badge badge-${ppWarn.level}">${escapeHtml(ppWarn.text)}</span>`
+            : `<span class="empty-pill">${escapeHtml(p.passportExp)}</span>`;
+
+          return `
+            <tr style="cursor:pointer;" data-jump-key="${escapeHtml(getStudentKey(s))}">
+              <td><strong>${escapeHtml(s.code || p.fullName)}</strong></td>
+              <td><span class="badge badge-blue">${escapeHtml(s.sourceRoot || 'Drive')}</span></td>
+              <td>${stats.isUncertain ? `<span class="badge badge-red">${escapeHtml(stats.visaType)} (Chưa rõ)</span>` : `<span class="badge">${escapeHtml(stats.visaType)}</span>`}</td>
+              <td><strong>${stats.filesCompleteCount}/${stats.totalRequired}</strong> (${stats.filePct}%)</td>
+              <td><strong>${stats.auditCompleteCount}/${stats.totalRequired}</strong> (${stats.auditPct}%)</td>
+              <td>${ppBadge}</td>
+              <td>${escapeHtml(p.appointment)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        kpiGrid.innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Tổng số hồ sơ</div><div class="kpi-value">${all.length}</div><div class="kpi-sub">${(state.roots || []).length} thư mục gốc tự động</div></div>
+          <div class="kpi-card"><div class="kpi-label">Đủ 100% file VFS</div><div class="kpi-value" style="color:var(--primary);">${readyCount}</div><div class="kpi-sub">Sẵn sàng rà soát bản cứng</div></div>
+          <div class="kpi-card"><div class="kpi-label">Chưa nhận diện được diện</div><div class="kpi-value" style="color:var(--danger);">${uncertainCount}</div><div class="kpi-sub">Cần gán mã diện thị thực</div></div>
+          <div class="kpi-card"><div class="kpi-label">Cảnh báo hạn hộ chiếu</div><div class="kpi-value" style="color:var(--warning);">${passportAlertCount}</div><div class="kpi-sub">Hết hạn hoặc dưới 12 tháng</div></div>
+        `;
+
+        tbody.innerHTML = rowsHtml || '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:18px;">Chưa có dữ liệu hồ sơ.</td></tr>';
+
+        tbody.querySelectorAll('tr[data-jump-key]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            state.selectedStudentKey = tr.dataset.jumpKey;
+            state.activeMainTab = 'CHECKLIST';
+            document.getElementById('mainTabSwitch').querySelectorAll('.pill-tab').forEach(b => {
+              b.classList.toggle('active', b.dataset.tab === 'CHECKLIST');
+            });
+            renderSidebar();
+            renderDetail();
+          });
+        });
+      }
+
+      function renderDetail() {
+        const tbody = document.getElementById('checklistBody');
+        const extraCard = document.getElementById('extraCard');
+        const extraList = document.getElementById('extraFilesList');
+        const folderBtn = document.getElementById('openFolderBtn');
+        const resetBtn = document.getElementById('resetChecksBtn');
+        const visaSelect = document.getElementById('visaTypeSelect');
+        const checklistSec = document.getElementById('checklistSection');
+        const cvSec = document.getElementById('cvSheetSection');
+        const overviewSec = document.getElementById('overviewSection');
+        const warningBanner = document.getElementById('visaWarningBanner');
+
+        if (state.activeMainTab === 'OVERVIEW') {
+          checklistSec.style.display = 'none';
+          extraCard.style.display = 'none';
+          cvSec.style.display = 'none';
+          overviewSec.style.display = 'block';
+          renderOverview();
+          return;
+        }
+        overviewSec.style.display = 'none';
+
+        const student = getCurrentStudent();
+        if (!student) {
+          document.getElementById('studentTitle').textContent = 'Chưa có hồ sơ nào';
+          document.getElementById('studentSub').textContent = 'Nhấn "Cấu hình API & Bảo mật" ở góc trên để kết nối Google Drive.';
+          folderBtn.style.display = 'none';
+          resetBtn.style.display = 'none';
+          warningBanner.style.display = 'none';
+          tbody.innerHTML = '';
+          extraCard.style.display = 'none';
+          return;
+        }
+
+        const studentKey = getStudentKey(student);
+        const { byDriveStt, uncategorized } = groupFilesByDriveStt(student);
+        const vfsStats = computeVfsStats(student);
+
+        if (student.folderUrl) {
+          folderBtn.href = student.folderUrl;
+          folderBtn.style.display = 'inline-flex';
+        } else {
+          folderBtn.style.display = 'none';
+        }
+
+        if (state.activeMainTab === 'CV_SHEET') {
+          checklistSec.style.display = 'none';
+          extraCard.style.display = 'none';
+          cvSec.style.display = 'block';
+          renderCvSheet(student, vfsStats, byDriveStt, uncategorized);
+          return;
+        }
+
+        cvSec.style.display = 'none';
+        checklistSec.style.display = 'block';
+        warningBanner.style.display = vfsStats.isUncertain ? 'flex' : 'none';
+
+        visaSelect.value = vfsStats.visaType;
+        document.getElementById('studentTitle').textContent = student.code || 'Hồ sơ học viên';
+        document.getElementById('studentSub').textContent = `Nguồn: ${student.sourceRoot || 'Google Drive'} • ${vfsStats.label}${vfsStats.isUncertain ? ' (Tạm tính — chưa rõ diện)' : ''}`;
+
+        const fileBadge = document.getElementById('fileProgressBadge');
+        fileBadge.textContent = `Đủ file VFS: ${vfsStats.filesCompleteCount}/${vfsStats.totalRequired}`;
+        fileBadge.className = vfsStats.filesCompleteCount === vfsStats.totalRequired ? 'badge badge-green' : 'badge badge-blue';
+
+        const auditBadge = document.getElementById('auditProgressBadge');
+        auditBadge.textContent = `Đã duyệt đủ bản: ${vfsStats.auditCompleteCount}/${vfsStats.totalRequired}`;
+        auditBadge.className = vfsStats.auditCompleteCount === vfsStats.totalRequired ? 'badge badge-green' : 'badge badge-amber';
+
+        resetBtn.style.display = 'inline-flex';
+
+        const studentNotes = state.notes[studentKey] || {};
+        const usedDriveStts = new Set();
+
+        let rowsToRender = [];
+        if (state.viewMode === 'VFS') {
+          document.getElementById('colSttHeader').textContent = 'STT VFS';
+          const tpl = VFS_TEMPLATES[vfsStats.visaType] || VFS_TEMPLATES['18B'];
+          rowsToRender = tpl.items.map(item => {
+            const ev = evaluateVfsRow(studentKey, vfsStats.visaType, item, byDriveStt);
+            ev.usedStts.forEach(st => usedDriveStts.add(st));
+            return {
+              rowKey: ev.rowKey,
+              sttLabel: item.vfsStt,
+              name: item.name,
+              required: item.required,
+              reqDocs: item.reqDocs || ['goc'],
+              files: ev.matchedFiles,
+              hasAllRequiredFiles: ev.hasAllRequiredFiles,
+              hasPartialFiles: ev.hasPartialFiles,
+              missingSubLabels: ev.missingSubLabels,
+              gocChecked: ev.gocChecked,
+              saoChecked: ev.saoChecked,
+              dichChecked: ev.dichChecked
+            };
+          });
+        } else {
+          document.getElementById('colSttHeader').textContent = 'STT Drive';
+          const studentChecks = state.checks[studentKey] || {};
+          rowsToRender = MASTER_CATALOG.map(item => {
+            usedDriveStts.add(item.stt);
+            const files = byDriveStt[item.stt] || [];
+            const rk = `MASTER_${item.stt}`;
+            const rc = studentChecks[rk] || {};
+            const hasGocFile = files.some(f => (f.zone || '').toUpperCase() === 'GOC');
+            return {
+              rowKey: rk,
+              sttLabel: item.stt,
+              name: item.name,
+              required: false,
+              reqDocs: [],
+              files,
+              hasAllRequiredFiles: files.length > 0,
+              hasPartialFiles: false,
+              missingSubLabels: [],
+              gocChecked: rc.goc !== undefined ? !!rc.goc : hasGocFile,
+              saoChecked: !!rc.sao,
+              dichChecked: !!rc.dich
+            };
+          });
+        }
+
+        if (state.onlyMatched) {
+          rowsToRender = rowsToRender.filter(r => r.files.length > 0);
+        }
+
+        tbody.innerHTML = rowsToRender.map(row => {
+          const autoInfo = buildAutoAuditNote({
+            sttLabel: row.sttLabel,
+            name: row.name,
+            required: row.required,
+            reqDocs: row.reqDocs,
+            files: row.files,
+            hasAllRequiredFiles: row.hasAllRequiredFiles,
+            hasPartialFiles: row.hasPartialFiles,
+            missingSubLabels: row.missingSubLabels,
+            gocChecked: row.gocChecked,
+            saoChecked: row.saoChecked,
+            dichChecked: row.dichChecked
+          });
+          const hasCustomNote = Object.prototype.hasOwnProperty.call(studentNotes, row.rowKey) && String(studentNotes[row.rowKey]).trim() !== '';
+          const noteVal = hasCustomNote ? studentNotes[row.rowKey] : autoInfo.text;
+          const isUrgentNote = !hasCustomNote && autoInfo.urgent;
+
+          const reqDocLabels = row.reqDocs.map(c => c === 'goc' ? 'Gốc' : (c === 'sao' ? 'Sao' : 'Dịch'));
+
+          const filesHtml = row.files.length
+            ? row.files.map(f => `
+                <a class="file-pill" href="${escapeHtml(f.url)}" target="_blank" rel="noopener" title="${escapeHtml(f.name)}">
+                  <span>&#128196; ${escapeHtml(f.name)}</span>
+                  ${f.zone ? `<span class="zone-tag">${escapeHtml(f.zone)}</span>` : ''}
+                </a>
+              `).join('') + (row.missingSubLabels.length
+                ? `<div class="sub-req-missing">Còn thiếu nhóm: ${escapeHtml(row.missingSubLabels.join('; '))}</div>`
+                : '')
+            : (row.required && state.viewMode === 'VFS'
+                ? '<span class="missing-pill">Thiếu hồ sơ bắt buộc</span>'
+                : '<span class="empty-pill">Chưa có file</span>');
+
+          const trClass = row.hasAllRequiredFiles
+            ? 'has-file'
+            : (row.hasPartialFiles ? 'partial-file' : (row.required && state.viewMode === 'VFS' ? 'missing-req' : ''));
+
+          return `
+            <tr class="${trClass}">
+              <td class="stt-cell">${escapeHtml(row.sttLabel)}</td>
+              <td>
+                <div>${escapeHtml(row.name)}</div>
+                ${reqDocLabels.length && state.viewMode === 'VFS' ? `<span class="sub-req-hint">Yêu cầu bản: ${reqDocLabels.join(' + ')}</span>` : ''}
+              </td>
+              <td class="center"><input type="checkbox" data-row="${escapeHtml(row.rowKey)}" data-col="goc" ${row.gocChecked ? 'checked' : ''} /></td>
+              <td class="center"><input type="checkbox" data-row="${escapeHtml(row.rowKey)}" data-col="sao" ${row.saoChecked ? 'checked' : ''} /></td>
+              <td class="center"><input type="checkbox" data-row="${escapeHtml(row.rowKey)}" data-col="dich" ${row.dichChecked ? 'checked' : ''} /></td>
+              <td>${filesHtml}</td>
+              <td class="col-note ${isUrgentNote ? 'note-cell-urgent' : ''}">
+                <div class="note-wrap">
+                  <textarea
+                    rows="2"
+                    class="note-textarea ${isUrgentNote ? 'urgent' : ''}"
+                    data-row="${escapeHtml(row.rowKey)}"
+                    placeholder="Nhấn để thêm ghi chú..."
+                  >${escapeHtml(noteVal)}</textarea>
+                  ${isUrgentNote ? '<span class="urgent-flag" title="Mục cần bổ sung / kiểm tra gấp">!</span>' : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        autoResizeAllNotes();
+
+        tbody.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const rk = cb.dataset.row;
+            const col = cb.dataset.col;
+            if (!state.checks[studentKey]) state.checks[studentKey] = {};
+            if (!state.checks[studentKey][rk]) state.checks[studentKey][rk] = {};
+            state.checks[studentKey][rk][col] = cb.checked;
+            saveLocal();
+            pushStudentStateToBackend(student);
+
+            const updatedStats = computeVfsStats(student);
+            const ab = document.getElementById('auditProgressBadge');
+            ab.textContent = `Đã duyệt đủ bản: ${updatedStats.auditCompleteCount}/${updatedStats.totalRequired}`;
+            ab.className = updatedStats.auditCompleteCount === updatedStats.totalRequired ? 'badge badge-green' : 'badge badge-amber';
+            renderDetail();
+          });
+        });
+
+        tbody.querySelectorAll('.note-textarea').forEach(ta => {
+          ta.addEventListener('input', () => autoResizeNote(ta));
+          ta.addEventListener('change', () => {
+            const rk = ta.dataset.row;
+            if (!state.notes[studentKey]) state.notes[studentKey] = {};
+            state.notes[studentKey][rk] = ta.value;
+            saveLocal();
+            pushStudentStateToBackend(student);
+            renderDetail();
+          });
+        });
+
+        const extraFiles = [...uncategorized];
+        Object.keys(byDriveStt).forEach(st => {
+          if (!usedDriveStts.has(st)) {
+            byDriveStt[st].forEach(f => extraFiles.push(f));
+          }
+        });
+
+        if (extraFiles.length) {
+          extraCard.style.display = 'block';
+          extraList.innerHTML = extraFiles.map(f => `
+            <a class="file-pill" href="${escapeHtml(f.url)}" target="_blank" rel="noopener">
+              <span>&#128206; ${escapeHtml(f.name)}</span>
+              ${f.zone ? `<span class="zone-tag">${escapeHtml(f.zone)}</span>` : ''}
+            </a>
+          `).join('');
+        } else {
+          extraCard.style.display = 'none';
+        }
+      }
+
+      window.addEventListener('resize', autoResizeAllNotes);
+
+      function openProfileEditor() {
+        const student = getCurrentStudent();
+        if (!student) return;
+        const p = getStudentProfile(student);
+
+        document.getElementById('profileModalTitle').textContent = `Cập nhật Phiếu Thông Tin: ${student.code || p.fullName}`;
+        document.getElementById('pf_fullName').value = p.fullName;
+        document.getElementById('pf_jobTitle').value = p.jobTitle;
+        document.getElementById('pf_dob').value = p.dob;
+        document.getElementById('pf_pob').value = p.pob;
+        document.getElementById('pf_passportNo').value = p.passportNo;
+        document.getElementById('pf_passportExp').value = p.passportExp;
+        document.getElementById('pf_phone').value = p.phone;
+        document.getElementById('pf_email').value = p.email;
+        document.getElementById('pf_language').value = p.language;
+        document.getElementById('pf_status').value = p.status;
+        document.getElementById('pf_address').value = p.address;
+        document.getElementById('pf_education').value = p.education;
+        document.getElementById('pf_schooling').value = p.schooling;
+        document.getElementById('pf_langCenter').value = p.langCenter;
+        document.getElementById('pf_experience').value = p.experience;
+        document.getElementById('pf_marital').value = p.marital;
+        document.getElementById('pf_spouse').value = p.spouse;
+        document.getElementById('pf_father').value = p.father;
+        document.getElementById('pf_mother').value = p.mother;
+        document.getElementById('pf_children').value = p.children;
+        document.getElementById('pf_employer').value = p.employer;
+        document.getElementById('pf_contractTerms').value = p.contractTerms;
+        document.getElementById('pf_germanAddress').value = p.germanAddress;
+        document.getElementById('pf_appointment').value = p.appointment;
+        document.getElementById('pf_departure').value = p.departure;
+        document.getElementById('pf_auditNotes').value = p.auditNotes;
+
+        document.getElementById('profileModal').classList.add('open');
+      }
+
+      async function syncDrive() {
+        const inputUrl = document.getElementById('apiUrlInput').value.trim();
+        const inputToken = document.getElementById('apiTokenInput').value.trim();
+        if (inputUrl) state.apiUrl = inputUrl;
+        if (inputToken !== undefined) state.apiToken = inputToken;
+        saveLocal();
+
+        const statusEl = document.getElementById('connStatus');
+        const summaryEl = document.getElementById('syncSummary');
+        const quickBtn = document.getElementById('quickSyncBtn');
+
+        if (!state.apiUrl) {
+          document.getElementById('settingsModal').classList.add('open');
+          statusEl.className = 'status-box err';
+          statusEl.textContent = 'Vui lòng nhập URL Web App Google Apps Script (/exec) để bắt đầu.';
+          return;
+        }
+
+        statusEl.className = 'status-box';
+        statusEl.textContent = 'Đang quét thư mục gốc trên Google Drive & đồng bộ Google Sheets...';
+        summaryEl.textContent = 'Đang đồng bộ dữ liệu từ Google Apps Script...';
+        quickBtn.disabled = true;
+
+        try {
+          const fetchUrl = new URL(state.apiUrl);
+          fetchUrl.searchParams.set('refresh', '1');
+          if (state.apiToken) {
+            fetchUrl.searchParams.set('token', state.apiToken);
+          }
+
+          const resp = await fetch(fetchUrl.toString(), { method: 'GET', redirect: 'follow' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+
+          if (data && data.error) {
+            throw new Error(data.error);
+          }
+          if (!data || !Array.isArray(data.students)) {
+            throw new Error('Phản hồi JSON không hợp lệ hoặc sai mã Token.');
+          }
+
+          state.students = data.students;
+          state.roots = Array.isArray(data.roots) ? data.roots : [];
+          state.updatedAt = data.updatedAt || new Date().toISOString();
+
+          data.students.forEach(s => {
+            const k = getStudentKey(s);
+            if (s.profile && Object.keys(s.profile).length) {
+              state.profiles[k] = Object.assign({}, state.profiles[k] || {}, s.profile);
+            }
+            if (s.checks && Object.keys(s.checks).length) {
+              state.checks[k] = Object.assign({}, state.checks[k] || {}, s.checks);
+            }
+            if (s.notes && Object.keys(s.notes).length) {
+              state.notes[k] = Object.assign({}, state.notes[k] || {}, s.notes);
+            }
+            if (s.visaOverride) {
+              state.visaOverrides[k] = s.visaOverride;
+            }
+          });
+
+          saveLocal();
+
+          const timeLabel = new Date(state.updatedAt).toLocaleString('vi-VN');
+          statusEl.className = 'status-box ok';
+          statusEl.textContent = `Đồng bộ thành công ${state.students.length} hồ sơ (${state.roots.length} thư mục gốc) lúc ${timeLabel}.`;
+          summaryEl.textContent = `Đã đồng bộ ${state.students.length} hồ sơ • ${state.roots.length} thư mục gốc • Cập nhật: ${timeLabel}`;
+
+          renderSourceFilters();
+          renderSidebar();
+          renderDetail();
+        } catch (err) {
+          statusEl.className = 'status-box err';
+          statusEl.textContent = `Lỗi đồng bộ: ${err.message}`;
+          summaryEl.textContent = 'Lỗi kết nối — Bấm "Cấu hình API & Bảo mật" để kiểm tra';
+        } finally {
+          quickBtn.disabled = false;
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          document.getElementById('settingsModal').classList.remove('open');
+          document.getElementById('profileModal').classList.remove('open');
+        }
+      });
+
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('apiUrlInput').value = state.apiUrl;
+        document.getElementById('apiTokenInput').value = state.apiToken;
+        document.getElementById('settingsModal').classList.add('open');
+      });
+      document.getElementById('closeModalBtn').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.remove('open');
+      });
+      document.getElementById('clearLocalDataBtn').addEventListener('click', () => {
+        if (!confirm('Xóa toàn bộ cấu hình API, phiếu CV và dấu tick đã lưu trên trình duyệt này?')) return;
+        Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+        location.reload();
+      });
+      document.getElementById('modalSyncBtn').addEventListener('click', syncDrive);
+      document.getElementById('quickSyncBtn').addEventListener('click', syncDrive);
+
+      document.getElementById('exportBackupBtn').addEventListener('click', () => {
+        const payload = {
+          version: 'IBA_V4.0',
+          exportedAt: new Date().toISOString(),
+          checks: state.checks,
+          notes: state.notes,
+          visaOverrides: state.visaOverrides,
+          profiles: state.profiles
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `IBA-V4-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      });
+
+      document.getElementById('importBackupBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+      document.getElementById('importFileInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (parsed.checks) state.checks = { ...state.checks, ...parsed.checks };
+            if (parsed.notes) state.notes = { ...state.notes, ...parsed.notes };
+            if (parsed.visaOverrides) state.visaOverrides = { ...state.visaOverrides, ...parsed.visaOverrides };
+            if (parsed.profiles) state.profiles = { ...state.profiles, ...parsed.profiles };
+            saveLocal();
+            renderSidebar();
+            renderDetail();
+            alert('Đã khôi phục dữ liệu sao lưu thành công!');
+          } catch (err) {
+            alert('Tệp JSON không hợp lệ: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('mainTabSwitch').querySelectorAll('.pill-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('mainTabSwitch').querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.activeMainTab = btn.dataset.tab;
+          renderDetail();
+        });
+      });
+
+      document.getElementById('editProfileBtn').addEventListener('click', openProfileEditor);
+      document.getElementById('editProfileBtn2').addEventListener('click', openProfileEditor);
+      document.getElementById('closeProfileModalBtn').addEventListener('click', () => {
+        document.getElementById('profileModal').classList.remove('open');
+      });
+
+      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        const student = getCurrentStudent();
+        if (!student) return;
+        const studentKey = getStudentKey(student);
+
+        const dobVal = document.getElementById('pf_dob').value.trim();
+        const expVal = document.getElementById('pf_passportExp').value.trim();
+        if (dobVal && dobVal !== 'Chưa cập nhật' && !parseDdMmYyyy(dobVal)) {
+          alert('Ngày sinh cần nhập đúng định dạng DD.MM.YYYY (ví dụ: 16.08.1985).');
+          return;
+        }
+        if (expVal && expVal !== 'Chưa cập nhật' && !parseDdMmYyyy(expVal)) {
+          alert('Ngày hết hạn hộ chiếu cần nhập đúng định dạng DD.MM.YYYY (ví dụ: 26.04.2034).');
+          return;
+        }
+
+        state.profiles[studentKey] = {
+          fullName: document.getElementById('pf_fullName').value.trim(),
+          jobTitle: document.getElementById('pf_jobTitle').value.trim(),
+          dob: dobVal,
+          pob: document.getElementById('pf_pob').value.trim(),
+          passportNo: document.getElementById('pf_passportNo').value.trim(),
+          passportExp: expVal,
+          phone: document.getElementById('pf_phone').value.trim(),
+          email: document.getElementById('pf_email').value.trim(),
+          language: document.getElementById('pf_language').value.trim(),
+          status: document.getElementById('pf_status').value.trim(),
+          address: document.getElementById('pf_address').value.trim(),
+          education: document.getElementById('pf_education').value.trim(),
+          schooling: document.getElementById('pf_schooling').value.trim(),
+          langCenter: document.getElementById('pf_langCenter').value.trim(),
+          experience: document.getElementById('pf_experience').value.trim(),
+          marital: document.getElementById('pf_marital').value.trim(),
+          spouse: document.getElementById('pf_spouse').value.trim(),
+          father: document.getElementById('pf_father').value.trim(),
+          mother: document.getElementById('pf_mother').value.trim(),
+          children: document.getElementById('pf_children').value.trim(),
+          employer: document.getElementById('pf_employer').value.trim(),
+          contractTerms: document.getElementById('pf_contractTerms').value.trim(),
+          germanAddress: document.getElementById('pf_germanAddress').value.trim(),
+          appointment: document.getElementById('pf_appointment').value.trim(),
+          departure: document.getElementById('pf_departure').value.trim(),
+          auditNotes: document.getElementById('pf_auditNotes').value.trim()
+        };
+        saveLocal();
+        pushStudentStateToBackend(student);
+        document.getElementById('profileModal').classList.remove('open');
+        renderSidebar();
+        renderDetail();
+      });
+
+      document.getElementById('printCvBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        renderSidebar();
+        renderDetail();
+      });
+
+      document.getElementById('visaFilterSelect').addEventListener('change', e => {
+        state.visaFilter = e.target.value;
+        renderSidebar();
+        renderDetail();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', e => {
+        state.sortBy = e.target.value;
+        renderSidebar();
+        renderDetail();
+      });
+
+      document.getElementById('visaTypeSelect').addEventListener('change', e => {
+        const student = getCurrentStudent();
+        if (!student) return;
+        const studentKey = getStudentKey(student);
+        state.visaOverrides[studentKey] = e.target.value;
+        saveLocal();
+        pushStudentStateToBackend(student);
+        renderSidebar();
+        renderDetail();
+      });
+
+      document.getElementById('viewModeTabs').querySelectorAll('.view-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.getElementById('viewModeTabs').querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          state.viewMode = tab.dataset.mode;
+          renderDetail();
+        });
+      });
+
+      document.getElementById('onlyMatchedToggle').addEventListener('change', e => {
+        state.onlyMatched = e.target.checked;
+        renderDetail();
+      });
+
+      document.getElementById('resetChecksBtn').addEventListener('click', () => {
+        const student = getCurrentStudent();
+        if (!student) return;
+        if (!confirm(`Bạn có chắc muốn đặt lại toàn bộ dấu tick Gốc / Sao / Dịch của hồ sơ "${student.code}"?`)) return;
+        const studentKey = getStudentKey(student);
+        delete state.checks[studentKey];
+        saveLocal();
+        pushStudentStateToBackend(student);
+        renderSidebar();
+        renderDetail();
+      });
+
+      if (state.updatedAt && state.students.length) {
+        const timeLabel = new Date(state.updatedAt).toLocaleString('vi-VN');
+        document.getElementById('syncSummary').textContent = `Đã tải ${state.students.length} hồ sơ (Lần đồng bộ trước: ${timeLabel})`;
+      }
+      renderSourceFilters();
+      renderSidebar();
+      renderDetail();
+      if (state.apiUrl) {
+        syncDrive();
+      }
+    })();
+  </script>
+</body>
+</html>
